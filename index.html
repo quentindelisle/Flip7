@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scores Flip 7</title>
+<meta name="description" content="Compteur de scores pour le jeu de cartes Flip 7, utilisable hors connexion.">
+<meta name="theme-color" content="#0b4a55">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Flip 7">
+<style>
+@font-face{font-family:"Lilita One";src:url(fonts/lilita-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{
+  --fond:#0b4a55; --fond2:#083b44; --trait:#2b6a75;
+  --creme:#fff4da; --creme2:#f6e4bb; --encre:#1d2b30; --doux:#5f6455;
+  --jaune:#ffc53a; --corail:#d8432f; --vert:#1f7d5c; --clair:#c4dfe0;
+  --titre:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--fond);color:var(--creme);font:500 17px/1.4 Figtree,system-ui,sans-serif;min-height:100dvh;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+dialog :focus-visible{outline-color:var(--fond)}
+[hidden]{display:none!important}
+#app{max-width:1000px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;
+  padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
+h1,h2,.num{font-family:var(--titre);font-weight:400;line-height:1.05}
+h1{font-size:34px}
+h1 b{font-weight:400;color:var(--jaune)}
+h2{font-size:24px}
+main{flex:1;padding:18px 0 24px}
+.haut{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.haut p{color:var(--clair);font-size:15px}
+.outils{display:flex;gap:8px}
+.lien{min-height:44px;padding:0 14px;border:2px solid var(--trait);border-radius:12px;font-weight:700;font-size:15px}
+.lien:active{background:var(--fond2)}
+.pied{position:sticky;bottom:0;background:var(--fond);padding:12px 0 calc(14px + env(safe-area-inset-bottom));border-top:2px solid var(--trait)}
+.gros{width:100%;min-height:58px;border-radius:16px;background:var(--jaune);color:var(--encre);font-family:var(--titre);font-size:22px;padding:8px 16px}
+.gros:active{transform:translateY(2px)}
+.gros:disabled{background:var(--fond2);color:var(--clair);cursor:default;transform:none}
+
+/* accueil */
+.bloc{margin-bottom:26px}
+.etiq{font-weight:700;margin-bottom:10px;display:block}
+.nb{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:8px}
+.nb button{height:54px;border-radius:12px;background:var(--fond2);font-family:var(--titre);font-size:23px}
+.nb [aria-pressed=true]{background:var(--jaune);color:var(--encre)}
+.noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:10px}
+.nom{display:flex;background:var(--creme);color:var(--encre);border-radius:14px;overflow:hidden}
+.nom button{width:58px;flex:none;color:#fff;font-family:var(--titre);font-size:22px}
+.nom input{flex:1;min-width:0;height:54px;border:0;background:none;padding:0 14px;font-weight:700;font-size:18px}
+.nom input::placeholder{color:var(--doux);font-weight:500}
+.nom input:focus{outline:3px solid var(--jaune);outline-offset:-3px;border-radius:0 14px 14px 0}
+.aide{color:var(--clair);font-size:15px;margin-top:10px}
+
+/* partie */
+.joueurs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:10px}
+.j{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:0 12px;text-align:left;width:100%;
+  background:var(--creme);color:var(--encre);border-radius:16px;padding:10px 14px 10px 10px;min-height:78px}
+.j:active{background:var(--creme2)}
+.pion{width:46px;height:58px;border-radius:9px;background:var(--c);color:#fff;display:grid;place-items:center;font-family:var(--titre);font-size:24px}
+.j .qui{font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.j .milieu{min-width:0}
+.barre{height:9px;border-radius:9px;background:#e6d3a4;margin:5px 0 4px;overflow:hidden;display:block}
+.barre i{display:block;height:100%;background:var(--c);border-radius:9px}
+.j small{font-size:14px;color:var(--doux);font-weight:600;display:block}
+.j .tot{text-align:right}
+.j .tot .num{font-size:32px;display:block;font-variant-numeric:tabular-nums}
+.pose{display:inline-block;min-width:58px;text-align:center;border-radius:8px;padding:2px 8px;font-weight:800;font-size:15px;background:var(--creme2);color:var(--doux)}
+.pose.ok{background:var(--vert);color:#fff}
+.pose.saute{background:var(--corail);color:#fff}
+.pose.sept{background:var(--jaune);color:var(--encre)}
+
+/* fin */
+.podium{text-align:center;padding:26px 16px;background:var(--jaune);color:var(--encre);border-radius:20px;margin-bottom:18px}
+.podium .num{font-size:clamp(36px,10vw,64px);overflow-wrap:anywhere}
+.podium p{font-weight:700;font-size:19px}
+
+/* fenêtres */
+dialog{border:0;padding:0;color:var(--encre);background:var(--creme);width:min(560px,100%);max-width:100%;max-height:94dvh;
+  margin:auto auto 0;border-radius:22px 22px 0 0;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(3 28 33/.72)}
+@media(min-width:620px) and (min-height:560px){dialog{margin:auto;border-radius:22px}}
+.dl{padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.dt{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.dt h2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 0}
+.dt .pion{width:36px;height:44px;font-size:19px}
+.x{width:44px;height:44px;border-radius:12px;background:var(--creme2);font-size:22px;font-weight:700;flex:none}
+.modes{display:grid;grid-template-columns:1fr 1fr;background:var(--creme2);border-radius:12px;padding:4px;margin-bottom:14px}
+.modes button{min-height:44px;border-radius:9px;font-weight:700}
+.modes [aria-pressed=true]{background:var(--fond);color:var(--creme)}
+.cartes{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.k{height:62px;border-radius:9px;font-family:var(--titre);font-size:25px;background:#fffdf6;color:var(--k);border:3px solid var(--k)}
+.k[aria-pressed=true]{background:var(--k);color:#fff;transform:translateY(-3px)}
+.bonus{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:12px}
+.bonus .k{height:50px;font-size:20px;--k:#9a5b00;border-radius:25px}
+.bonus .k.fois{--k:var(--corail)}
+.calc{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0;min-height:58px}
+.calc p{font-weight:600;color:var(--doux);font-size:15px}
+.calc p b{color:var(--encre);display:block;font-size:16px}
+.calc .num{font-size:52px;font-variant-numeric:tabular-nums}
+.act{display:grid;grid-template-columns:1fr 1.7fr;gap:10px}
+.dl>.act{position:sticky;bottom:0;background:var(--creme);padding:8px 0;margin-bottom:-8px}
+.act button{min-height:56px;border-radius:14px;font-family:var(--titre);font-size:20px;padding:4px 10px}
+.rouge{background:var(--corail);color:#fff}
+.sombre{background:var(--fond);color:var(--creme)}
+.sombre:disabled{opacity:.45}
+.pts{width:100%;height:92px;text-align:center;border:3px solid var(--fond);border-radius:14px;background:#fffdf6;font-family:var(--titre);font-size:50px}
+.defile{overflow:auto;margin:0 -16px;padding:0 16px;max-height:64dvh}
+table{border-collapse:separate;border-spacing:0;min-width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:0;text-align:center;border-bottom:1px solid #e0cc9b}
+th{font-size:15px;padding:8px 6px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+thead th{border-bottom:3px solid var(--c,var(--fond));position:sticky;top:0;background:var(--creme)}
+tr>:first-child{position:sticky;left:0;background:var(--creme);z-index:1;padding:8px 10px 8px 0;font-weight:700;color:var(--doux)}
+td button{min-width:56px;width:100%;height:46px;font-weight:700}
+td .z{color:#b3301e}
+td .s{background:var(--jaune);border-radius:7px;padding:2px 7px}
+tfoot td,tfoot th{font-family:var(--titre);font-weight:400;font-size:20px;border:0;padding:10px 4px}
+.vide{padding:24px 0;color:var(--doux)}
+#msg{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;background:var(--encre);color:var(--creme);
+  padding:11px 18px;border-radius:12px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);margin:0;border:2px solid var(--jaune);inset-block-end:auto}
+.sign{color:var(--clair);font-size:14px;text-align:center;padding-top:22px}
+@media(max-width:370px){.k{font-size:21px}.bonus .k{font-size:17px}.cartes,.bonus{gap:5px}h1{font-size:25px}.lien{padding:0 10px}}
+@media(max-height:480px){.dl{padding-top:10px}.dt{margin-bottom:8px}.modes{margin-bottom:10px}.k{height:46px}.bonus .k{height:42px}.bonus{margin-top:8px}.calc{margin:6px 0;min-height:44px}.calc .num{font-size:38px}.act button{min-height:48px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<div id="msg" popover="manual" role="status"></div>
+
+<script>
+"use strict";
+const CLE="flip7-scores-v1", MIN=2, MAX=12;
+const COULEURS=["#d8432f","#1c6fb5","#1f7d5c","#8a3f9e","#b35a00","#0d7f8c","#c22d6b","#4b54b8","#5f7414","#7d4a2d","#4d5b66","#a01f3a"];
+const TEINTES=["#55636b","#7d6a4f","#5f7414","#c22d6b","#0d7f8c","#1f7d5c","#8a3f9e","#a8464a","#2f7f3a","#b35a00","#d8432f","#1c6fb5","#4b54b8"];
+const BONUS=[2,4,6,8,10];
+const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+
+const neuf=()=>({phase:"accueil",cible:200,joueurs:Array.from({length:4},(_,i)=>({nom:"",c:i})),manches:[],cours:{}});
+let E=neuf();
+try{const s=JSON.parse(localStorage.getItem(CLE));if(s&&Array.isArray(s.joueurs)&&Array.isArray(s.manches)&&s.cours)E=s}catch(e){}
+const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(E))}catch(e){}};
+
+/* ---------- calcul ----------
+   une saisie : {m:"cartes",n:[numéros],b:[bonus],x:x2} | {m:"saute"} | {m:"points",v} */
+function points(s){
+  if(!s||s.m==="saute")return 0;
+  if(s.m==="points")return s.v;
+  const n=s.n.reduce((a,b)=>a+b,0);
+  return n*(s.x?2:1)+s.b.reduce((a,b)=>a+b,0)+(s.n.length===7?15:0);
+}
+const flip7=s=>!!s&&s.m==="cartes"&&s.n.length===7;
+const totaux=()=>E.joueurs.map((_,i)=>E.manches.reduce((t,m)=>t+points(m[i]),0));
+const nom=i=>E.joueurs[i].nom.trim()||"Joueur "+(i+1);
+const init=i=>E.joueurs[i].nom.trim()?[...E.joueurs[i].nom.trim()][0].toUpperCase():String(i+1);
+const coul=i=>COULEURS[E.joueurs[i].c%COULEURS.length];
+const rang=(t,i)=>1+t.filter(v=>v>t[i]).length;
+const ord=n=>n===1?"1er":n+"e";
+function gagnant(){
+  const t=totaux(),m=Math.max(...t);
+  if(!E.manches.length||m<E.cible)return -1;
+  return t.filter(v=>v===m).length===1?t.indexOf(m):-2; // -2 : égalité en tête
+}
+
+let minuteur;
+function message(t){const m=$("#msg");m.textContent=t;clearTimeout(minuteur);
+  try{m.hidePopover()}catch(e){} try{m.showPopover()}catch(e){}
+  minuteur=setTimeout(()=>{try{m.hidePopover()}catch(e){}},3200)}
+
+/* ---------- écrans ---------- */
+function dessiner(){sauver();({accueil,partie,fin})[E.phase]()}
+
+function accueil(){
+  const n=E.joueurs.length;
+  app.innerHTML=`<header><h1>Scores <b>Flip 7</b></h1></header>
+  <main>
+    <section class="bloc"><span class="etiq" id="l1">Nombre de joueurs</span>
+      <div class="nb" role="group" aria-labelledby="l1">${Array.from({length:MAX-MIN+1},(_,k)=>k+MIN).map(k=>
+        `<button data-a="nb" data-v="${k}" aria-pressed="${k===n}">${k}</button>`).join("")}</div></section>
+    <section class="bloc"><span class="etiq">Noms et couleurs</span>
+      <div class="noms">${E.joueurs.map((j,i)=>`<div class="nom">
+        <button data-a="couleur" data-v="${i}" style="background:${coul(i)}" aria-label="Changer la couleur de ${esc(nom(i))}">${esc(init(i))}</button>
+        <input data-nom="${i}" value="${esc(j.nom)}" placeholder="Joueur ${i+1}" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="next" aria-label="Nom du joueur ${i+1}"></div>`).join("")}</div>
+      <p class="aide">Touchez la pastille pour changer de couleur.</p></section>
+    <section class="bloc"><span class="etiq" id="l2">Partie en</span>
+      <div class="nb" role="group" aria-labelledby="l2">${[100,150,200,300].map(k=>
+        `<button data-a="cible" data-v="${k}" aria-pressed="${k===E.cible}">${k}</button>`).join("")}</div></section>
+    <p class="sign">by Quentin Delisle</p>
+  </main>
+  <div class="pied"><button class="gros" data-a="go">Commencer la partie</button></div>`;
+}
+
+function ligne(i,t,enCours){
+  const s=E.cours[i],r=rang(t,i);
+  let p="";
+  if(enCours)p=!s?`<span class="pose">à saisir</span>`:s.m==="saute"?`<span class="pose saute">Sauté</span>`:
+    `<span class="pose ${flip7(s)?"sept":"ok"}">+${points(s)}</span>`;
+  const reste=Math.max(0,E.cible-t[i]);
+  const info=[E.manches.length?ord(r):"",reste?`encore ${reste}`:"objectif atteint"].filter(Boolean).join(", ");
+  return `<span class="pion">${esc(init(i))}</span><span class="milieu"><span class="qui">${esc(nom(i))}</span>
+    <span class="barre"><i style="width:${Math.min(100,t[i]/E.cible*100)}%"></i></span><small>${info}</small></span>
+    <span class="tot"><span class="num">${t[i]}</span>${p}</span>`;
+}
+
+function partie(){
+  const t=totaux(),n=E.joueurs.length,faits=Object.keys(E.cours).length;
+  app.innerHTML=`<header class="haut"><div><h1>Manche <b>${E.manches.length+1}</b></h1>
+    <p>Donne : ${esc(nom(E.manches.length%n))}</p></div>
+    <div class="outils"><button class="lien" data-a="histo">Manches</button><button class="lien" data-a="quitter">Quitter</button></div></header>
+  <main><div class="joueurs">${E.joueurs.map((_,i)=>
+    `<button class="j" style="--c:${coul(i)}" data-a="saisir" data-v="${i}">${ligne(i,t,true)}</button>`).join("")}</div></main>
+  <div class="pied">${faits<n?`<button class="gros" data-a="suivant">${faits?"Joueur suivant":"Saisir la manche"} (${faits}/${n})</button>`
+    :`<button class="gros" data-a="valider">Valider la manche</button>`}</div>`;
+}
+
+function fin(){
+  const t=totaux(),g=gagnant();
+  const o=t.map((_,i)=>i).sort((a,b)=>t[b]-t[a]);
+  app.innerHTML=`<header class="haut"><h1>Fin de partie</h1><div class="outils"><button class="lien" data-a="histo">Manches</button></div></header>
+  <main><div class="podium"><p>Victoire de</p><div class="num">${esc(nom(g))}</div><p>${t[g]} points en ${E.manches.length} manche${E.manches.length>1?"s":""}</p></div>
+    <div class="joueurs">${o.map(i=>`<div class="j" style="--c:${coul(i)}">${ligne(i,t,false)}</div>`).join("")}</div></main>
+  <div class="pied"><button class="gros" data-a="rejouer">Rejouer avec les mêmes joueurs</button>
+    <button class="lien" style="width:100%;margin-top:10px" data-a="reglages">Changer les joueurs</button></div>`;
+}
+
+/* ---------- saisie d'une main ---------- */
+let S=null; // {i, manche (null = en cours), d: brouillon, mode}
+const main0=()=>({m:"cartes",n:[],b:[],x:false});
+function ouvrirSaisie(i,manche=null){
+  const s=manche===null?E.cours[i]:E.manches[manche][i];
+  S={i,manche,mode:s&&s.m==="points"?"points":"cartes",
+     d:s&&s.m==="cartes"?structuredClone(s):main0(), v:s&&s.m==="points"?String(s.v):""};
+  dessinerSaisie(); if(!dlg.open)dlg.showModal(); dlg.scrollTop=0;
+}
+const courant=()=>S.mode==="cartes"?S.d:(S.v===""?null:{m:"points",v:Math.min(999,parseInt(S.v,10))});
+function detail(){
+  const d=S.d,n=d.n.reduce((a,b)=>a+b,0),b=d.b.reduce((a,c)=>a+c,0);
+  let f=d.x?`${n} × 2`:`${n}`; if(b)f+=` + ${b}`; if(d.n.length===7)f+=" + 15";
+  return `<p><b>${d.n.length===7?"Flip 7 !":d.n.length+" carte"+(d.n.length>1?"s":"")+" sur 7"}</b>${f}</p>`;
+}
+function dessinerSaisie(){
+  const {i,d,manche}=S, f=document.activeElement?.dataset?.f;
+  dlg.setAttribute("aria-label","Main de "+nom(i));
+  dlg.innerHTML=`<div class="dl"><div class="dt" style="--c:${coul(i)}"><span class="pion">${esc(init(i))}</span>
+    <h2>${esc(nom(i))}</h2>${manche!==null?`<span>Manche ${manche+1}</span>`:""}<button class="x" data-a="fermer" aria-label="Fermer">×</button></div>
+  <div class="modes" role="group" aria-label="Mode de saisie"><button data-f="mc" data-a="mode" data-v="cartes" aria-pressed="${S.mode==="cartes"}">Par cartes</button>
+    <button data-f="mp" data-a="mode" data-v="points" aria-pressed="${S.mode==="points"}">Total direct</button></div>
+  ${S.mode==="cartes"?`
+    <div class="cartes" role="group" aria-label="Cartes numéro">${TEINTES.map((c,k)=>`<button class="k" style="--k:${c}" data-f="n${k}" data-a="carte" data-v="${k}" aria-pressed="${d.n.includes(k)}">${k}</button>`).join("")}</div>
+    <div class="bonus" role="group" aria-label="Cartes bonus">${BONUS.map(b=>`<button class="k" data-f="b${b}" data-a="bonus" data-v="${b}" aria-pressed="${d.b.includes(b)}">+${b}</button>`).join("")}
+      <button class="k fois" data-f="x2" data-a="x2" aria-pressed="${d.x}">×2</button></div>
+    <div class="calc" aria-live="polite">${detail()}<span class="num">${points(d)}</span></div>`
+  :`<input class="pts" id="pts" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${esc(S.v)}" placeholder="0" aria-label="Points de la manche">
+    <div class="calc"><p>Total de la manche, bonus et Flip 7 compris.</p></div>`}
+  <div class="act"><button class="rouge" data-a="saute">Sauté</button><button class="sombre" data-a="ok" ${courant()?"":"disabled"}>Enregistrer</button></div></div>`;
+  if(f)dlg.querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true});
+}
+function prochain(apres){
+  const n=E.joueurs.length;
+  for(let k=1;k<=n;k++){const i=(apres+k)%n;if(!E.cours[i])return i}
+  return -1;
+}
+function enregistrer(s){
+  const {i,manche}=S;
+  if(flip7(s)){
+    const src=manche===null?E.cours:E.manches[manche];
+    const autre=E.joueurs.findIndex((_,k)=>k!==i&&flip7(src[k]));
+    if(autre>=0){message(`${nom(autre)} a déjà le Flip 7 de cette manche`);return}
+  }
+  if(manche===null){
+    E.cours[i]=s; dessiner();
+    const p=prochain(i); if(p>=0)ouvrirSaisie(p); else dlg.close();
+  }else{
+    E.manches[manche][i]=s;
+    E.phase=gagnant()>=0?"fin":"partie";
+    dessiner(); historique();
+  }
+}
+
+/* ---------- historique et confirmation ---------- */
+function historique(){
+  S=null; const t=totaux();
+  dlg.setAttribute("aria-label","Manches jouées");
+  dlg.innerHTML=`<div class="dl"><div class="dt"><h2>Manches jouées</h2><button class="x" data-a="fermer" aria-label="Fermer">×</button></div>
+  ${E.manches.length?`<p style="margin-bottom:8px">Touchez un score pour le corriger.</p><div class="defile"><table><thead><tr><th></th>${E.joueurs.map((_,i)=>`<th style="--c:${coul(i)}">${esc(nom(i))}</th>`).join("")}</tr></thead>
+  <tbody>${E.manches.map((m,r)=>`<tr><th>${r+1}</th>${E.joueurs.map((_,i)=>`<td><button data-a="corriger" data-r="${r}" data-v="${i}" aria-label="${esc(nom(i))}, manche ${r+1}, ${points(m[i])} points"><span class="${m[i].m==="saute"?"z":flip7(m[i])?"s":""}">${points(m[i])}</span></button></td>`).join("")}</tr>`).join("")}</tbody>
+  <tfoot><tr><th>Total</th>${t.map(v=>`<td>${v}</td>`).join("")}</tr></tfoot></table></div>`:`<p class="vide">Les scores apparaîtront ici après la première manche.</p>`}</div>`;
+  if(!dlg.open)dlg.showModal();
+}
+function confirmer(){
+  S=null; dlg.setAttribute("aria-label","Quitter la partie");
+  dlg.innerHTML=`<div class="dl"><div class="dt"><h2>Quitter la partie ?</h2></div><p style="margin-bottom:18px">Les scores seront effacés. Les noms des joueurs sont gardés.</p>
+  <div class="act"><button class="rouge" data-a="reglages">Quitter</button><button class="sombre" data-a="fermer">Continuer à jouer</button></div></div>`;
+  dlg.showModal();
+}
+
+/* ---------- actions ---------- */
+const A={
+  nb(v){while(E.joueurs.length>v)E.joueurs.pop();
+    while(E.joueurs.length<v){const p=new Set(E.joueurs.map(j=>j.c));E.joueurs.push({nom:"",c:COULEURS.findIndex((_,k)=>!p.has(k))})}
+    dessiner()},
+  couleur(v){const p=new Set(E.joueurs.map(j=>j.c)),j=E.joueurs[v];
+    // couleur libre suivante ; si tout est pris (12 joueurs), échange avec le voisin
+    for(let k=1;k<COULEURS.length;k++){const c=(j.c+k)%COULEURS.length;if(!p.has(c)){j.c=c;return dessiner()}}
+    const c=(j.c+1)%COULEURS.length,o=E.joueurs.find(q=>q.c===c);o.c=j.c;j.c=c;dessiner()},
+  cible(v){E.cible=v;dessiner()},
+  go(){E.phase="partie";E.manches=[];E.cours={};dessiner();scrollTo(0,0);veille()},
+  saisir(v){ouvrirSaisie(v)},
+  suivant(){ouvrirSaisie(prochain(E.joueurs.length-1))},
+  valider(){E.manches.push(E.cours);E.cours={};
+    const g=gagnant(); if(g>=0)E.phase="fin"; dessiner();scrollTo(0,0);
+    if(g===-2)message("Égalité en tête : on joue une manche de plus")},
+  histo(){historique()}, quitter(){confirmer()}, fermer(){dlg.close()},
+  corriger(v,b){ouvrirSaisie(v,+b.dataset.r)},
+  rejouer(){A.go()},
+  reglages(){dlg.close();E.phase="accueil";E.manches=[];E.cours={};dessiner();scrollTo(0,0)},
+  mode(v){S.mode=v;dessinerSaisie();if(v==="points")$("#pts").focus()},
+  carte(v){const n=S.d.n,k=n.indexOf(v);
+    if(k>=0)n.splice(k,1);else if(n.length===7)return message("7 cartes numéro au maximum");else n.push(v);
+    dessinerSaisie()},
+  bonus(v){const b=S.d.b,k=b.indexOf(v);k>=0?b.splice(k,1):b.push(v);dessinerSaisie()},
+  x2(){S.d.x=!S.d.x;dessinerSaisie()},
+  saute(){enregistrer({m:"saute"})},
+  ok(){const c=courant();if(c)enregistrer(structuredClone(c))}
+};
+document.addEventListener("click",e=>{
+  if(e.target===dlg)return dlg.close();
+  const b=e.target.closest("[data-a]"); if(!b||b.disabled)return;
+  const v=b.dataset.v; A[b.dataset.a](v!==undefined&&!isNaN(v)?+v:v,b);
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.nom!==undefined){const i=+t.dataset.nom;E.joueurs[i].nom=t.value;t.previousElementSibling.textContent=init(i);sauver()}
+  if(t.id==="pts"){t.value=S.v=t.value.replace(/\D/g,"");dlg.querySelector('[data-a="ok"]').disabled=S.v===""}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;
+  if(e.target.id==="pts"){e.preventDefault();A.ok()}
+  if(e.target.dataset?.nom!==undefined){const s=$(`[data-nom="${+e.target.dataset.nom+1}"]`);s?s.focus():e.target.blur()}
+});
+
+/* écran allumé pendant la partie */
+let verrou;
+async function veille(){try{if(E.phase!=="accueil"&&!document.hidden&&(!verrou||verrou.released))verrou=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",veille);
+document.addEventListener("pointerdown",veille);
+
+dessiner();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
