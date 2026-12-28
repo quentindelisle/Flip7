@@ -6,9 +6,12 @@ Compteur de scores pour le jeu de cartes Flip 7. Application web installable (PW
 
 ## Ce qu'elle fait
 
+- Deux versions : gentille (Flip 7) et méchante (Flip 7 Vengeance), avec le mode brutal en option
 - 2 à 12 joueurs, chacun avec son nom et sa couleur
 - Partie en 100, 150, 200 ou 300 points (200 par défaut)
-- Saisie par cartes, avec calcul automatique : numéros, puis ×2, puis bonus, puis 15 points pour un Flip 7
+- Saisie par cartes, avec calcul automatique
+  - gentille : numéros, ×2, bonus, puis 15 points pour un Flip 7
+  - méchante : numéros (0 si on a le zéro sans Flip 7), ÷2 arrondi en dessous, malus, puis 15 points pour un Flip 7
 - Saisie du total direct, pour aller plus vite
 - Correction de n'importe quelle manche passée
 - Partie conservée si l'appli est fermée
@@ -22,8 +25,8 @@ La partie s'arrête à la fin de la manche où un joueur atteint l'objectif. Le 
 
 ## Mettre à jour
 
-Après une modification, augmenter le numéro de version dans `sw.js` (`v1` → `v2`), sinon les appareils gardent l'ancienne version.
+Après une modification, augmenter le numéro de version dans `sw.js` (`v2` → `v3`), sinon les appareils gardent l'ancienne version.
 
 ## Crédits
 
-by Quentin Delisle. Application personnelle non officielle, sans lien avec l'éditeur du jeu. Polices Lilita One et Figtree sous licence SIL OFL (voir `fonts/`).
+Application personnelle non officielle, sans lien avec l'éditeur du jeu. Polices Lilita One et Figtree sous licence SIL OFL (voir `fonts/`).

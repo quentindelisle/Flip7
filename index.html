@@ -10,6 +10,9 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Flip 7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 @font-face{font-family:"Lilita One";src:url(fonts/lilita-one.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
@@ -20,12 +23,13 @@
   --titre:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;
   color-scheme:light;
 }
+html.mechante{--fond:#43112c;--fond2:#2e0a1d;--trait:#7d3f5d;--clair:#f0cddb}
 *{box-sizing:border-box;margin:0}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--fond)}
 body{background:var(--fond);color:var(--creme);font:500 17px/1.4 Figtree,system-ui,sans-serif;min-height:100dvh;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
+button{cursor:pointer;border:0;background:none;-webkit-user-select:none;user-select:none}
 :focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
 dialog :focus-visible{outline-color:var(--fond)}
 [hidden]{display:none!important}
@@ -112,7 +116,27 @@ dialog::backdrop{background:rgb(3 28 33/.72)}
 .rouge{background:var(--corail);color:#fff}
 .sombre{background:var(--fond);color:var(--creme)}
 .sombre:disabled{opacity:.45}
-.pts{width:100%;height:92px;text-align:center;border:3px solid var(--fond);border-radius:14px;background:#fffdf6;font-family:var(--titre);font-size:50px}
+.pts{height:76px;display:grid;place-items:center;border:3px solid var(--fond);border-radius:14px;background:#fffdf6;font-family:var(--titre);font-size:46px;margin-bottom:10px}
+.pave{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.pave button{height:54px;border-radius:12px;background:var(--creme2);font-family:var(--titre);font-size:25px}
+.pave button:active{background:var(--jaune)}
+.k sup{font-size:.6em;margin-left:2px}
+.don{margin-bottom:14px}.don p{font-weight:700;margin-bottom:8px}
+.don div{display:flex;flex-wrap:wrap;gap:8px}
+.don button{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--fond);font-weight:700}
+.don [aria-pressed=true]{background:var(--fond);color:var(--creme)}
+.choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.choix button{border-radius:14px;background:var(--fond2);padding:12px 16px;text-align:left;border:3px solid transparent}
+.choix b{font-family:var(--titre);font-weight:400;font-size:23px;display:block}
+.choix span{font-size:15px;color:var(--clair)}
+.choix [aria-pressed=true]{background:var(--jaune);color:var(--encre)}
+.choix [aria-pressed=true] span{color:var(--encre)}
+.inter{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:12px;min-height:48px}
+.inter i{flex:none;width:58px;height:34px;border-radius:17px;background:var(--fond2);border:2px solid var(--clair);position:relative}
+.inter i:after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--clair);top:4px;left:5px;transition:left .15s}
+.inter[aria-checked=true] i{background:var(--jaune);border-color:var(--jaune)}
+.inter[aria-checked=true] i:after{left:27px;background:var(--encre)}
+.inter b{display:block}.inter span{font-size:15px;color:var(--clair)}
 .defile{overflow:auto;margin:0 -16px;padding:0 16px;max-height:64dvh}
 table{border-collapse:separate;border-spacing:0;min-width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:0;text-align:center;border-bottom:1px solid #e0cc9b}
@@ -126,9 +150,42 @@ tfoot td,tfoot th{font-family:var(--titre);font-weight:400;font-size:20px;border
 .vide{padding:24px 0;color:var(--doux)}
 #msg{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;background:var(--encre);color:var(--creme);
   padding:11px 18px;border-radius:12px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);margin:0;border:2px solid var(--jaune);inset-block-end:auto}
-.sign{color:var(--clair);font-size:14px;text-align:center;padding-top:22px}
+/* tablette (iPad portrait et paysage) */
+@media(min-width:740px) and (min-height:600px){
+  body{font-size:20px}
+  #app{max-width:1400px;padding-top:calc(22px + env(safe-area-inset-top));padding-left:calc(28px + env(safe-area-inset-left));padding-right:calc(28px + env(safe-area-inset-right))}
+  h1{font-size:46px}h2{font-size:32px}
+  .haut p{font-size:19px}.lien{min-height:54px;padding:0 22px;font-size:18px}
+  main{padding:22px 0;display:flex;flex-direction:column}
+  .gros{min-height:72px;font-size:28px}
+  .bloc{margin-bottom:28px}.nb{grid-template-columns:repeat(11,1fr)}.nb.quatre{grid-template-columns:repeat(4,1fr)}
+  .nb button{height:64px;font-size:27px}
+  .noms{grid-template-columns:repeat(2,1fr);gap:12px}.nom button{width:70px;font-size:26px}.nom input{height:64px;font-size:21px}
+  .aide,.choix span,.inter span{font-size:17px}.choix b{font-size:28px}
+  .joueurs{flex:1;gap:14px;grid-template-columns:repeat(var(--cp),minmax(0,1fr));grid-auto-rows:clamp(100px,calc((100dvh - 290px)/var(--rp) - 14px),190px)}
+  .j{grid-template-columns:64px 1fr auto;gap:0 18px;padding:12px 20px 12px 14px;border-radius:20px}
+  .pion{width:64px;height:82px;font-size:34px;border-radius:12px}
+  .j .qui{font-size:24px}.j small{font-size:17px}.barre{height:14px;margin:8px 0 6px}
+  .j .tot .num{font-size:50px}.pose{font-size:18px;min-width:78px;padding:3px 10px;margin-top:4px}
+  .podium p{font-size:24px}.fin .joueurs{grid-auto-rows:minmax(104px,130px)!important}
+  dialog{width:min(780px,calc(100% - 48px))}
+  .dl{padding:24px 26px}
+  .dt .pion{width:48px;height:60px;font-size:26px}.x{width:56px;height:56px;font-size:28px}
+  .modes button{min-height:54px}
+  .cartes,.bonus{gap:11px}.k{height:92px;font-size:38px;border-width:4px;border-radius:13px}
+  .bonus .k{height:66px;font-size:28px;border-radius:33px}
+  .calc p{font-size:19px}.calc p b{font-size:23px}.calc .num{font-size:72px}
+  .act button{min-height:70px;font-size:26px}
+  .pts{height:92px;font-size:60px}.pave button{height:70px;font-size:32px}.pave{gap:11px}
+  .don button{min-height:54px;padding:0 20px}
+  th{font-size:18px;max-width:140px}td button{height:56px;font-size:20px}tfoot td,tfoot th{font-size:26px}
+}
+@media(min-width:740px) and (min-height:600px) and (orientation:landscape){
+  .joueurs{grid-template-columns:repeat(var(--cl),minmax(0,1fr));grid-auto-rows:clamp(100px,calc((100dvh - 290px)/var(--rl) - 14px),190px)}
+  .noms{grid-template-columns:repeat(3,1fr)}
+}
 @media(max-width:370px){.k{font-size:21px}.bonus .k{font-size:17px}.cartes,.bonus{gap:5px}h1{font-size:25px}.lien{padding:0 10px}}
-@media(max-height:480px){.dl{padding-top:10px}.dt{margin-bottom:8px}.modes{margin-bottom:10px}.k{height:46px}.bonus .k{height:42px}.bonus{margin-top:8px}.calc{margin:6px 0;min-height:44px}.calc .num{font-size:38px}.act button{min-height:48px}}
+@media(max-height:480px){.pts{height:50px;font-size:34px}.pave{grid-template-columns:repeat(6,1fr)}.pave button{height:44px}.pave span{display:none}.dl{padding-top:10px}.dt{margin-bottom:8px}.modes{margin-bottom:10px}.k{height:46px}.bonus .k{height:42px}.bonus{margin-top:8px}.calc{margin:6px 0;min-height:44px}.calc .num{font-size:38px}.act button{min-height:48px}}
 </style>
 </head>
 <body>
@@ -140,26 +197,39 @@ tfoot td,tfoot th{font-family:var(--titre);font-weight:400;font-size:20px;border
 "use strict";
 const CLE="flip7-scores-v1", MIN=2, MAX=12;
 const COULEURS=["#d8432f","#1c6fb5","#1f7d5c","#8a3f9e","#b35a00","#0d7f8c","#c22d6b","#4b54b8","#5f7414","#7d4a2d","#4d5b66","#a01f3a"];
-const TEINTES=["#55636b","#7d6a4f","#5f7414","#c22d6b","#0d7f8c","#1f7d5c","#8a3f9e","#a8464a","#2f7f3a","#b35a00","#d8432f","#1c6fb5","#4b54b8"];
+const TEINTES=["#55636b","#7d6a4f","#5f7414","#c22d6b","#0d7f8c","#1f7d5c","#8a3f9e","#a8464a","#2f7f3a","#b35a00","#d8432f","#1c6fb5","#4b54b8","#3b3440"];
 const BONUS=[2,4,6,8,10];
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 
-const neuf=()=>({phase:"accueil",cible:200,joueurs:Array.from({length:4},(_,i)=>({nom:"",c:i})),manches:[],cours:{}});
+const neuf=()=>({phase:"accueil",cible:200,version:"gentille",brutal:false,joueurs:Array.from({length:4},(_,i)=>({nom:"",c:i})),manches:[],cours:{}});
 let E=neuf();
 try{const s=JSON.parse(localStorage.getItem(CLE));if(s&&Array.isArray(s.joueurs)&&Array.isArray(s.manches)&&s.cours)E=s}catch(e){}
 const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(E))}catch(e){}};
 
 /* ---------- calcul ----------
-   une saisie : {m:"cartes",n:[numéros],b:[bonus],x:x2} | {m:"saute"} | {m:"points",v} */
-function points(s){
-  if(!s||s.m==="saute")return 0;
-  if(s.m==="points")return s.v;
-  const n=s.n.reduce((a,b)=>a+b,0);
-  return n*(s.x?2:1)+s.b.reduce((a,b)=>a+b,0)+(s.n.length===7?15:0);
-}
+   une saisie : {m:"cartes",n:[numéros],b:[bonus ou malus],x:×2 ou ÷2,don:joueur visé par le -15 ou null}
+              | {m:"saute",b:[malus, mode brutal]} | {m:"points",v} */
+const mech=()=>E.version==="mechante", brutal=()=>mech()&&!!E.brutal;
+const somme=t=>(t||[]).reduce((a,b)=>a+b,0);
 const flip7=s=>!!s&&s.m==="cartes"&&s.n.length===7;
-const totaux=()=>E.joueurs.map((_,i)=>E.manches.reduce((t,m)=>t+points(m[i]),0));
+const donne=s=>brutal()&&flip7(s)&&Number.isInteger(s.don);
+function points(s){
+  if(!s)return 0;
+  if(s.m==="saute")return brutal()?0-somme(s.b):0;
+  if(s.m==="points")return s.v;
+  let t=somme(s.n);
+  if(!mech())return t*(s.x?2:1)+somme(s.b)+(flip7(s)?15:0);
+  if(s.n.includes(0)&&!flip7(s))t=0;      // le zéro annule tout, sauf Flip 7
+  if(s.x)t=Math.floor(t/2);
+  t-=somme(s.b);
+  if(!brutal())t=Math.max(0,t);
+  return t+(flip7(s)&&!donne(s)?15:0);
+}
+// score d'un joueur dans une manche, -15 reçus compris (mode brutal)
+const score=(m,i)=>points(m[i])-15*E.joueurs.filter((_,k)=>m[k]&&donne(m[k])&&m[k].don===i).length;
+const sg=v=>v<0?"\u2212"+-v:String(v), sgp=v=>v<0?sg(v):"+"+v;
+const totaux=()=>E.joueurs.map((_,i)=>E.manches.reduce((t,m)=>t+score(m,i),0));
 const nom=i=>E.joueurs[i].nom.trim()||"Joueur "+(i+1);
 const init=i=>E.joueurs[i].nom.trim()?[...E.joueurs[i].nom.trim()][0].toUpperCase():String(i+1);
 const coul=i=>COULEURS[E.joueurs[i].c%COULEURS.length];
@@ -173,16 +243,30 @@ function gagnant(){
 
 let minuteur;
 function message(t){const m=$("#msg");m.textContent=t;clearTimeout(minuteur);
+  if(!m.showPopover){(dlg.open?dlg:document.body).append(m);m.hidden=false;minuteur=setTimeout(()=>{m.hidden=true;document.body.append(m)},3200);return}
   try{m.hidePopover()}catch(e){} try{m.showPopover()}catch(e){}
   minuteur=setTimeout(()=>{try{m.hidePopover()}catch(e){}},3200)}
 
 /* ---------- écrans ---------- */
-function dessiner(){sauver();({accueil,partie,fin})[E.phase]()}
+function dessiner(){
+  sauver();
+  document.documentElement.classList.toggle("mechante",mech());
+  document.querySelector('meta[name="theme-color"]').content=mech()?"#43112c":"#0b4a55";
+  app.className=E.phase; const n=E.joueurs.length;
+  const cp=n<=5?1:2, cl=n===2||n===4?2:3; // colonnes et lignes sur tablette, portrait puis paysage
+  Object.entries({"--cp":cp,"--rp":Math.ceil(n/cp),"--cl":cl,"--rl":Math.ceil(n/cl)}).forEach(([k,v])=>app.style.setProperty(k,v));
+  ({accueil,partie,fin})[E.phase]();
+}
 
 function accueil(){
   const n=E.joueurs.length;
   app.innerHTML=`<header><h1>Scores <b>Flip 7</b></h1></header>
   <main>
+    <section class="bloc"><span class="etiq" id="l0">Version du jeu</span>
+      <div class="choix" role="group" aria-labelledby="l0">
+        <button data-a="version" data-v="gentille" aria-pressed="${!mech()}"><b>Gentille</b><span>Flip 7 : bonus et ×2</span></button>
+        <button data-a="version" data-v="mechante" aria-pressed="${mech()}"><b>Méchante</b><span>Vengeance : malus, ÷2 et 13</span></button></div>
+      ${mech()?`<button class="inter" role="switch" data-a="brutal" aria-checked="${!!E.brutal}"><i></i><span><b>Mode brutal</b>Scores négatifs, malus même si on a sauté, 15 points à retirer à un autre</span></button>`:""}</section>
     <section class="bloc"><span class="etiq" id="l1">Nombre de joueurs</span>
       <div class="nb" role="group" aria-labelledby="l1">${Array.from({length:MAX-MIN+1},(_,k)=>k+MIN).map(k=>
         `<button data-a="nb" data-v="${k}" aria-pressed="${k===n}">${k}</button>`).join("")}</div></section>
@@ -192,9 +276,8 @@ function accueil(){
         <input data-nom="${i}" value="${esc(j.nom)}" placeholder="Joueur ${i+1}" maxlength="16" autocomplete="off" autocapitalize="words" enterkeyhint="next" aria-label="Nom du joueur ${i+1}"></div>`).join("")}</div>
       <p class="aide">Touchez la pastille pour changer de couleur.</p></section>
     <section class="bloc"><span class="etiq" id="l2">Partie en</span>
-      <div class="nb" role="group" aria-labelledby="l2">${[100,150,200,300].map(k=>
+      <div class="nb quatre" role="group" aria-labelledby="l2">${[100,150,200,300].map(k=>
         `<button data-a="cible" data-v="${k}" aria-pressed="${k===E.cible}">${k}</button>`).join("")}</div></section>
-    <p class="sign">by Quentin Delisle</p>
   </main>
   <div class="pied"><button class="gros" data-a="go">Commencer la partie</button></div>`;
 }
@@ -202,13 +285,13 @@ function accueil(){
 function ligne(i,t,enCours){
   const s=E.cours[i],r=rang(t,i);
   let p="";
-  if(enCours)p=!s?`<span class="pose">à saisir</span>`:s.m==="saute"?`<span class="pose saute">Sauté</span>`:
-    `<span class="pose ${flip7(s)?"sept":"ok"}">+${points(s)}</span>`;
+  if(enCours)p=!s?`<span class="pose">à saisir</span>`:s.m==="saute"?`<span class="pose saute">Sauté${score(E.cours,i)?" "+sg(score(E.cours,i)):""}</span>`:
+    `<span class="pose ${flip7(s)?"sept":score(E.cours,i)<0?"saute":"ok"}">${sgp(score(E.cours,i))}</span>`;
   const reste=Math.max(0,E.cible-t[i]);
   const info=[E.manches.length?ord(r):"",reste?`encore ${reste}`:"objectif atteint"].filter(Boolean).join(", ");
   return `<span class="pion">${esc(init(i))}</span><span class="milieu"><span class="qui">${esc(nom(i))}</span>
-    <span class="barre"><i style="width:${Math.min(100,t[i]/E.cible*100)}%"></i></span><small>${info}</small></span>
-    <span class="tot"><span class="num">${t[i]}</span>${p}</span>`;
+    <span class="barre"><i style="width:${Math.max(0,Math.min(100,t[i]/E.cible*100))}%"></i></span><small>${info}</small></span>
+    <span class="tot"><span class="num">${sg(t[i])}</span>${p}</span>`;
 }
 
 function partie(){
@@ -226,7 +309,7 @@ function fin(){
   const t=totaux(),g=gagnant();
   const o=t.map((_,i)=>i).sort((a,b)=>t[b]-t[a]);
   app.innerHTML=`<header class="haut"><h1>Fin de partie</h1><div class="outils"><button class="lien" data-a="histo">Manches</button></div></header>
-  <main><div class="podium"><p>Victoire de</p><div class="num">${esc(nom(g))}</div><p>${t[g]} points en ${E.manches.length} manche${E.manches.length>1?"s":""}</p></div>
+  <main><div class="podium"><p>Victoire de</p><div class="num">${esc(nom(g))}</div><p>${sg(t[g])} points en ${E.manches.length} manche${E.manches.length>1?"s":""}</p></div>
     <div class="joueurs">${o.map(i=>`<div class="j" style="--c:${coul(i)}">${ligne(i,t,false)}</div>`).join("")}</div></main>
   <div class="pied"><button class="gros" data-a="rejouer">Rejouer avec les mêmes joueurs</button>
     <button class="lien" style="width:100%;margin-top:10px" data-a="reglages">Changer les joueurs</button></div>`;
@@ -234,19 +317,20 @@ function fin(){
 
 /* ---------- saisie d'une main ---------- */
 let S=null; // {i, manche (null = en cours), d: brouillon, mode}
-const main0=()=>({m:"cartes",n:[],b:[],x:false});
+const main0=()=>({m:"cartes",n:[],b:[],x:false,don:null});
 function ouvrirSaisie(i,manche=null){
   const s=manche===null?E.cours[i]:E.manches[manche][i];
   S={i,manche,mode:s&&s.m==="points"?"points":"cartes",
-     d:s&&s.m==="cartes"?structuredClone(s):main0(), v:s&&s.m==="points"?String(s.v):""};
+     d:s&&s.m==="cartes"?structuredClone(s):{...main0(),b:s&&s.m==="saute"?[...(s.b||[])]:[]}, v:s&&s.m==="points"?String(s.v):""};
   dessinerSaisie(); if(!dlg.open)dlg.showModal(); dlg.scrollTop=0;
 }
-const courant=()=>S.mode==="cartes"?S.d:(S.v===""?null:{m:"points",v:Math.min(999,parseInt(S.v,10))});
+const courant=()=>S.mode==="cartes"?S.d:(/\d/.test(S.v)?{m:"points",v:parseInt(S.v,10)}:null);
 function detail(){
-  const d=S.d,n=d.n.reduce((a,b)=>a+b,0),b=d.b.reduce((a,c)=>a+c,0);
-  let f=d.x?`${n} × 2`:`${n}`; if(b)f+=` + ${b}`; if(d.n.length===7)f+=" + 15";
-  return `<p><b>${d.n.length===7?"Flip 7 !":d.n.length+" carte"+(d.n.length>1?"s":"")+" sur 7"}</b>${f}</p>`;
+  const d=S.d,n=somme(d.n),b=somme(d.b),f7=flip7(d),zero=mech()&&d.n.includes(0)&&!f7;
+  let f=zero?"Zéro : 0":String(n); if(d.x)f+=mech()?" ÷ 2":" × 2"; if(b)f+=(mech()?" \u2212 ":" + ")+b; if(f7&&!donne(d))f+=" + 15";
+  return `<p><b>${f7?"Flip 7 !":d.n.length+" carte"+(d.n.length>1?"s":"")+" sur 7"}</b>${f}</p>`;
 }
+const sg2=v=>v===""?"0":v.replace("-","\u2212");
 function dessinerSaisie(){
   const {i,d,manche}=S, f=document.activeElement?.dataset?.f;
   dlg.setAttribute("aria-label","Main de "+nom(i));
@@ -255,13 +339,15 @@ function dessinerSaisie(){
   <div class="modes" role="group" aria-label="Mode de saisie"><button data-f="mc" data-a="mode" data-v="cartes" aria-pressed="${S.mode==="cartes"}">Par cartes</button>
     <button data-f="mp" data-a="mode" data-v="points" aria-pressed="${S.mode==="points"}">Total direct</button></div>
   ${S.mode==="cartes"?`
-    <div class="cartes" role="group" aria-label="Cartes numéro">${TEINTES.map((c,k)=>`<button class="k" style="--k:${c}" data-f="n${k}" data-a="carte" data-v="${k}" aria-pressed="${d.n.includes(k)}">${k}</button>`).join("")}</div>
-    <div class="bonus" role="group" aria-label="Cartes bonus">${BONUS.map(b=>`<button class="k" data-f="b${b}" data-a="bonus" data-v="${b}" aria-pressed="${d.b.includes(b)}">+${b}</button>`).join("")}
-      <button class="k fois" data-f="x2" data-a="x2" aria-pressed="${d.x}">×2</button></div>
-    <div class="calc" aria-live="polite">${detail()}<span class="num">${points(d)}</span></div>`
-  :`<input class="pts" id="pts" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${esc(S.v)}" placeholder="0" aria-label="Points de la manche">
-    <div class="calc"><p>Total de la manche, bonus et Flip 7 compris.</p></div>`}
-  <div class="act"><button class="rouge" data-a="saute">Sauté</button><button class="sombre" data-a="ok" ${courant()?"":"disabled"}>Enregistrer</button></div></div>`;
+    <div class="cartes" role="group" aria-label="Cartes numéro">${TEINTES.slice(0,mech()?14:13).map((c,k)=>`<button class="k" style="--k:${c}" data-f="n${k}" data-a="carte" data-v="${k}" aria-pressed="${d.n.includes(k)}">${k}${d.n.filter(v=>v===k).length>1?"<sup>×2</sup>":""}</button>`).join("")}</div>
+    <div class="bonus" role="group" aria-label="Cartes ${mech()?"malus":"bonus"}">${BONUS.map(b=>`<button class="k" data-f="b${b}" data-a="bonus" data-v="${b}" aria-pressed="${d.b.includes(b)}">${mech()?"\u2212":"+"}${b}</button>`).join("")}
+      <button class="k fois" data-f="x2" data-a="x2" aria-pressed="${d.x}">${mech()?"÷2":"×2"}</button></div>
+    <div class="calc" aria-live="polite">${detail()}<span class="num">${sg(points(d))}</span></div>
+    ${brutal()&&flip7(d)?`<div class="don"><p>Les 15 points du Flip 7</p><div><button data-f="d" data-a="don" aria-pressed="${!donne(d)}">+15 pour ${esc(nom(i))}</button>${E.joueurs.map((_,k)=>k===i?"":`<button data-f="d${k}" data-a="don" data-v="${k}" aria-pressed="${d.don===k}">\u221215 à ${esc(nom(k))}</button>`).join("")}</div></div>`:""}`
+  :`<div class="pts" role="status" aria-label="Points de la manche">${sg2(S.v)}</div>
+    <div class="pave">${[1,2,3,4,5,6,7,8,9].map(c=>`<button data-f="t${c}" data-a="touche" data-v="${c}">${c}</button>`).join("")}
+      ${brutal()?`<button data-f="tm" data-a="signe" aria-label="Changer le signe">±</button>`:"<span></span>"}<button data-f="t0" data-a="touche" data-v="0">0</button><button data-f="te" data-a="efface" aria-label="Effacer">⌫</button></div>`}
+  <div class="act"><button class="rouge" data-a="saute">Sauté${brutal()&&S.mode==="cartes"&&somme(d.b)?" "+sg(-somme(d.b)):""}</button><button class="sombre" data-a="ok" ${courant()?"":"disabled"}>Enregistrer</button></div></div>`;
   if(f)dlg.querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true});
 }
 function prochain(apres){
@@ -292,8 +378,8 @@ function historique(){
   dlg.setAttribute("aria-label","Manches jouées");
   dlg.innerHTML=`<div class="dl"><div class="dt"><h2>Manches jouées</h2><button class="x" data-a="fermer" aria-label="Fermer">×</button></div>
   ${E.manches.length?`<p style="margin-bottom:8px">Touchez un score pour le corriger.</p><div class="defile"><table><thead><tr><th></th>${E.joueurs.map((_,i)=>`<th style="--c:${coul(i)}">${esc(nom(i))}</th>`).join("")}</tr></thead>
-  <tbody>${E.manches.map((m,r)=>`<tr><th>${r+1}</th>${E.joueurs.map((_,i)=>`<td><button data-a="corriger" data-r="${r}" data-v="${i}" aria-label="${esc(nom(i))}, manche ${r+1}, ${points(m[i])} points"><span class="${m[i].m==="saute"?"z":flip7(m[i])?"s":""}">${points(m[i])}</span></button></td>`).join("")}</tr>`).join("")}</tbody>
-  <tfoot><tr><th>Total</th>${t.map(v=>`<td>${v}</td>`).join("")}</tr></tfoot></table></div>`:`<p class="vide">Les scores apparaîtront ici après la première manche.</p>`}</div>`;
+  <tbody>${E.manches.map((m,r)=>`<tr><th>${r+1}</th>${E.joueurs.map((_,i)=>`<td><button data-a="corriger" data-r="${r}" data-v="${i}" aria-label="${esc(nom(i))}, manche ${r+1}, ${sg(score(m,i))} points"><span class="${flip7(m[i])?"s":m[i].m==="saute"||score(m,i)<0?"z":""}">${sg(score(m,i))}</span></button></td>`).join("")}</tr>`).join("")}</tbody>
+  <tfoot><tr><th>Total</th>${t.map(v=>`<td>${sg(v)}</td>`).join("")}</tr></tfoot></table></div>`:`<p class="vide">Les scores apparaîtront ici après la première manche.</p>`}</div>`;
   if(!dlg.open)dlg.showModal();
 }
 function confirmer(){
@@ -313,6 +399,8 @@ const A={
     for(let k=1;k<COULEURS.length;k++){const c=(j.c+k)%COULEURS.length;if(!p.has(c)){j.c=c;return dessiner()}}
     const c=(j.c+1)%COULEURS.length,o=E.joueurs.find(q=>q.c===c);o.c=j.c;j.c=c;dessiner()},
   cible(v){E.cible=v;dessiner()},
+  version(v){E.version=v;dessiner();$(`[data-a="version"][data-v="${v}"]`).focus()},
+  brutal(){E.brutal=!E.brutal;dessiner();$('[data-a="brutal"]').focus()},
   go(){E.phase="partie";E.manches=[];E.cours={};dessiner();scrollTo(0,0);veille()},
   saisir(v){ouvrirSaisie(v)},
   suivant(){ouvrirSaisie(prochain(E.joueurs.length-1))},
@@ -323,13 +411,18 @@ const A={
   corriger(v,b){ouvrirSaisie(v,+b.dataset.r)},
   rejouer(){A.go()},
   reglages(){dlg.close();E.phase="accueil";E.manches=[];E.cours={};dessiner();scrollTo(0,0)},
-  mode(v){S.mode=v;dessinerSaisie();if(v==="points")$("#pts").focus()},
+  mode(v){S.mode=v;dessinerSaisie()},
   carte(v){const n=S.d.n,k=n.indexOf(v);
-    if(k>=0)n.splice(k,1);else if(n.length===7)return message("7 cartes numéro au maximum");else n.push(v);
+    if(mech()&&v===13&&n.filter(c=>c===13).length===1&&n.length<7)n.push(13); // le 13 chanceux permet d'en garder deux
+    else if(k>=0)S.d.n=n.filter(c=>c!==v);else if(n.length===7)return message("7 cartes numéro au maximum");else n.push(v);
     dessinerSaisie()},
   bonus(v){const b=S.d.b,k=b.indexOf(v);k>=0?b.splice(k,1):b.push(v);dessinerSaisie()},
   x2(){S.d.x=!S.d.x;dessinerSaisie()},
-  saute(){enregistrer({m:"saute"})},
+  don(v){S.d.don=v===undefined?null:v;dessinerSaisie()},
+  touche(v){const neg=S.v.startsWith("-"),c=(S.v.replace("-","")+v).replace(/^0+(?=\d)/,"");if(c.length<=3){S.v=(neg?"-":"")+c;dessinerSaisie()}},
+  efface(){S.v=S.v.slice(0,-1);if(S.v==="-")S.v="";dessinerSaisie()},
+  signe(){S.v=S.v.startsWith("-")?S.v.slice(1):"-"+S.v;dessinerSaisie()},
+  saute(){enregistrer({m:"saute",b:brutal()&&S.mode==="cartes"?[...S.d.b]:[]})},
   ok(){const c=courant();if(c)enregistrer(structuredClone(c))}
 };
 document.addEventListener("click",e=>{
@@ -340,11 +433,14 @@ document.addEventListener("click",e=>{
 document.addEventListener("input",e=>{
   const t=e.target;
   if(t.dataset.nom!==undefined){const i=+t.dataset.nom;E.joueurs[i].nom=t.value;t.previousElementSibling.textContent=init(i);sauver()}
-  if(t.id==="pts"){t.value=S.v=t.value.replace(/\D/g,"");dlg.querySelector('[data-a="ok"]').disabled=S.v===""}
 });
 document.addEventListener("keydown",e=>{
+  if(dlg.open&&S&&S.mode==="points"){
+    if(/^\d$/.test(e.key)){e.preventDefault();return A.touche(+e.key)}
+    if(e.key==="Backspace"){e.preventDefault();return A.efface()}
+    if(e.key==="Enter"&&!["ok","saute","mode","fermer"].includes(e.target.dataset?.a)){e.preventDefault();return A.ok()}
+  }
   if(e.key!=="Enter")return;
-  if(e.target.id==="pts"){e.preventDefault();A.ok()}
   if(e.target.dataset?.nom!==undefined){const s=$(`[data-nom="${+e.target.dataset.nom+1}"]`);s?s.focus():e.target.blur()}
 });
 
@@ -355,7 +451,12 @@ document.addEventListener("visibilitychange",veille);
 document.addEventListener("pointerdown",veille);
 
 dessiner();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator){
+  // recharge une fois quand une nouvelle version est prête, sans couper une saisie
+  let suivi=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(suivi&&!dlg.open)location.reload();suivi=true});
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
 </script>
 </body>
 </html>
