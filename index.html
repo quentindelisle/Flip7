@@ -99,6 +99,10 @@ dialog::backdrop{background:rgb(3 28 33/.72)}
 .dt h2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 0}
 .dt .pion{width:36px;height:44px;font-size:19px}
 .x{width:44px;height:44px;border-radius:12px;background:var(--creme2);font-size:22px;font-weight:700;flex:none}
+.micro{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 12px;margin-bottom:12px;border-radius:12px;border:2px solid #d9c48d;text-align:left;font-size:15px;font-weight:600;color:var(--doux)}
+.micro svg{flex:none;width:24px;height:24px;fill:currentColor}
+.micro span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.micro[data-etat=ecoute]{border-color:var(--vert);color:var(--encre)}.micro[data-etat=ecoute] svg{color:var(--vert)}
 .modes{display:grid;grid-template-columns:1fr 1fr;background:var(--creme2);border-radius:12px;padding:4px;margin-bottom:14px}
 .modes button{min-height:44px;border-radius:9px;font-weight:700}
 .modes [aria-pressed=true]{background:var(--fond);color:var(--creme)}
@@ -179,6 +183,7 @@ tfoot td,tfoot th{font-family:var(--titre);font-weight:400;font-size:20px;border
   .dl{padding:24px 26px}
   .dt .pion{width:48px;height:60px;font-size:26px}.x{width:56px;height:56px;font-size:28px}
   .modes button{min-height:54px}
+  .micro{height:54px;font-size:18px}.micro svg{width:28px;height:28px}
   .cartes,.bonus{gap:11px}.k{height:92px;font-size:38px;border-width:4px;border-radius:13px}
   .bonus .k{height:66px;font-size:28px;border-radius:33px}
   .calc p{font-size:19px}.calc p b{font-size:23px}.calc .num{font-size:72px}
@@ -192,7 +197,7 @@ tfoot td,tfoot th{font-family:var(--titre);font-weight:400;font-size:20px;border
   .noms{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:370px){.k{font-size:21px}.bonus .k{font-size:17px}.cartes,.bonus{gap:5px}h1{font-size:25px}.lien{padding:0 10px}}
-@media(max-height:480px){.pts{height:50px;font-size:34px}.pave{grid-template-columns:repeat(6,1fr)}.pave button{height:44px}.pave span{display:none}.dl{padding-top:10px}.dt{margin-bottom:8px}.modes{margin-bottom:10px}.k{height:46px}.bonus .k{height:42px}.bonus{margin-top:8px}.calc{margin:6px 0;min-height:44px}.calc .num{font-size:38px}.act button{min-height:48px}}
+@media(max-height:480px){.pts{height:50px;font-size:34px}.pave{grid-template-columns:repeat(6,1fr)}.pave button{height:44px}.pave span{display:none}.dl{padding-top:10px}.dt{margin-bottom:8px}.modes{margin-bottom:10px}.micro{height:40px;margin-bottom:8px}.k{height:46px}.bonus .k{height:42px}.bonus{margin-top:8px}.calc{margin:6px 0;min-height:44px}.calc .num{font-size:38px}.act button{min-height:48px}}
 </style>
 </head>
 <body>
@@ -209,7 +214,7 @@ const BONUS=[2,4,6,8,10];
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 
-const neuf=()=>({phase:"accueil",cible:200,version:"gentille",brutal:false,piques:true,joueurs:Array.from({length:4},(_,i)=>({nom:"",c:i})),manches:[],cours:{}});
+const neuf=()=>({phase:"accueil",cible:200,version:"gentille",brutal:false,piques:true,voix:true,joueurs:Array.from({length:4},(_,i)=>({nom:"",c:i})),manches:[],cours:{}});
 let E=neuf();
 try{const s=JSON.parse(localStorage.getItem(CLE));if(s&&Array.isArray(s.joueurs)&&Array.isArray(s.manches)&&s.cours)E=s}catch(e){}
 const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(E))}catch(e){}};
@@ -345,7 +350,9 @@ function accueil(){
     <section class="bloc"><span class="etiq" id="l2">Partie en</span>
       <div class="nb quatre" role="group" aria-labelledby="l2">${[100,150,200,300].map(k=>
         `<button data-a="cible" data-v="${k}" aria-pressed="${k===E.cible}">${k}</button>`).join("")}</div>
-      <button class="inter" role="switch" data-a="piques" aria-checked="${E.piques!==false}"><i></i><span><b>Commentaires désobligeants</b>Une moquerie quand un joueur s'arrête trop tôt</span></button></section>
+      <button class="inter" role="switch" data-a="piques" aria-checked="${E.piques!==false}"><i></i><span><b>Commentaires désobligeants</b>Une moquerie quand un joueur s'arrête trop tôt</span></button>
+      ${Reco?`<button class="inter" role="switch" data-a="voix" aria-checked="${E.voix!==false}"><i></i><span><b>Saisie à la voix</b>Le micro s'ouvre tout seul pour dicter les cartes (avec internet)</span></button>`
+        :`<p class="aide">La saisie à la voix n'est pas disponible dans ce navigateur.</p>`}</section>
   </main>
   <div class="pied"><button class="gros" data-a="go">Commencer la partie</button></div>`;
 }
@@ -390,7 +397,9 @@ function ouvrirSaisie(i,manche=null){
   const s=manche===null?E.cours[i]:E.manches[manche][i];
   S={i,manche,mode:s&&s.m==="points"?"points":"cartes",
      d:s&&s.m==="cartes"?structuredClone(s):{...main0(),b:s&&s.m==="saute"?[...(s.b||[])]:[]}, v:s&&s.m==="points"?String(s.v):""};
-  dessinerSaisie(); if(!dlg.open)dlg.showModal(); dlg.scrollTop=0;
+  V.base=null; V.dit="";
+  if(Reco&&E.voix!==false&&!V.veut&&V.etat!=="pause"&&V.etat!=="refus")ecouter(); // dans le geste de l'utilisateur, exigé par Safari
+  dessinerSaisie(); if(!dlg.open)dlg.showModal();
 }
 const courant=()=>S.mode==="cartes"?S.d:(/\d/.test(S.v)?{m:"points",v:parseInt(S.v,10)}:null);
 function detail(){
@@ -407,6 +416,7 @@ function dessinerSaisie(){
     <h2>${esc(nom(i))}</h2>${manche!==null?`<span>Manche ${manche+1}</span>`:""}<button class="x" data-a="fermer" aria-label="Fermer">×</button></div>
   <div class="modes" role="group" aria-label="Mode de saisie"><button data-f="mc" data-a="mode" data-v="cartes" aria-pressed="${S.mode==="cartes"}">Par cartes</button>
     <button data-f="mp" data-a="mode" data-v="points" aria-pressed="${S.mode==="points"}">Total direct</button></div>
+  ${Reco&&E.voix!==false?`<button class="micro" data-f="mic" data-a="micro" data-etat="${V.etat}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a1 1 0 0 0-2 0 5 5 0 0 1-10 0 1 1 0 0 0-2 0 7 7 0 0 0 6 6.9V21a1 1 0 0 0 2 0v-3.1A7 7 0 0 0 19 11Z"/></svg><span>${esc(texteMicro())}</span></button>`:""}
   <div class="corps">${S.mode==="cartes"?`
     <div class="cartes" role="group" aria-label="Cartes numéro">${TEINTES.slice(0,mech()?14:13).map((c,k)=>`<button class="k" style="--k:${c}" data-f="n${k}" data-a="carte" data-v="${k}" aria-pressed="${d.n.includes(k)}">${k}${d.n.filter(v=>v===k).length>1?"<sup>×2</sup>":""}</button>`).join("")}</div>
     <div class="bonus" role="group" aria-label="Cartes ${mech()?"malus":"bonus"}">${BONUS.map(b=>`<button class="k" data-f="b${b}" data-a="bonus" data-v="${b}" aria-pressed="${d.b.includes(b)}">${mech()?"\u2212":"+"}${b}</button>`).join("")}
@@ -416,7 +426,7 @@ function dessinerSaisie(){
   :`<div class="pts" role="status" aria-label="Points de la manche">${sg2(S.v)}</div>
     <div class="pave">${[1,2,3,4,5,6,7,8,9].map(c=>`<button data-f="t${c}" data-a="touche" data-v="${c}">${c}</button>`).join("")}
       ${brutal()?`<button data-f="tm" data-a="signe" aria-label="Changer le signe">±</button>`:"<span></span>"}<button data-f="t0" data-a="touche" data-v="0">0</button><button data-f="te" data-a="efface" aria-label="Effacer">⌫</button></div>`}</div>
-  <div class="act"><button class="rouge" data-a="saute">Sauté${brutal()&&S.mode==="cartes"&&somme(d.b)?" "+sg(-somme(d.b)):""}</button><button class="sombre" data-a="ok" ${courant()?"":"disabled"}>Enregistrer</button></div></div>`;
+  <div class="act"><button class="rouge" data-a="saute">Sauté : ${brutal()&&S.mode==="cartes"&&somme(d.b)?sg(-somme(d.b)):"0 pt"}</button><button class="sombre" data-a="ok" ${courant()?"":"disabled"}>Enregistrer</button></div></div>`;
   dlg.querySelector(".corps").scrollTop=haut;
   if(f)dlg.querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true});
 }
@@ -443,9 +453,157 @@ function enregistrer(s){
   }
 }
 
+/* ---------- saisie à la voix ----------
+   Le micro reste ouvert tant qu'une main est à l'écran. Une phrase n'est prise en compte
+   que si elle contient surtout des cartes ou des ordres : la conversation autour est ignorée. */
+const Reco=window.SpeechRecognition||window.webkitSpeechRecognition;
+const NB={zero:0,un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13};
+const PROCHES={sis:6,si:6,cette:7,cet:7,set:7,dis:10,dit:10,un:1,une:1}; // mal entendus fréquents, jamais acceptés seuls
+const NEUTRES=new Set("et puis euh heu alors il elle a j ai je as tu on le la les carte cartes numero avec est c voila point points par en".split(" "));
+const ORDRES={valider:"ok",valide:"ok",validez:"ok",validee:"ok",enregistrer:"ok",enregistre:"ok",enregistree:"ok",enregistrez:"ok",suivant:"ok",suivante:"ok",termine:"ok",
+  saute:"saute",sauter:"saute",sautee:"saute",sautez:"saute",perdu:"saute",explose:"saute",
+  effacer:"vide",efface:"vide",effacez:"vide",annuler:"vide",annule:"vide",recommence:"vide",recommencer:"vide"};
+const RETIRE=new Set(["enleve","enlever","retire","retirer"]);
+const mots=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[×x](?=\s*2)/g," fois ").replace(/[÷\/]/g," divise ").replace(/\+/g," plus ")
+  .replace(/(^|\s)[-\u2212\u2013](?=\s*\d)/g,"$1 moins ").split(/[^a-z0-9]+/).filter(Boolean);
+
+function decoupe(c){ // « 357 » entendu d'un bloc : 3, 5, 7
+  const max=mech()?13:12,n=+c;
+  if(n<=max&&String(n)===c)return [n];
+  if(n>=17&&n<=19)return [10,n-10];
+  let mieux=null;
+  (function va(i,l){
+    if(mieux&&l.length>=mieux.length)return;
+    if(i===c.length){mieux=l;return}
+    for(const k of [2,1]){const p=c.slice(i,i+k);if(p.length===k&&String(+p)===p&&+p<=max&&(!l.includes(+p)||+p===13))va(i+k,[...l,+p])}
+  })(0,[]);
+  return mieux&&mieux.length<=7?mieux:null;
+}
+function analyser(t){
+  const noms=new Set(E.joueurs.flatMap((_,i)=>mots(nom(i)))),actes=[]; let connus=0,surs=0,autres=0,signe=false,oter=false,flip=false;
+  for(let i=0;i<t.length;i++){
+    const m=t[i];
+    if(m==="flip"){flip=true;connus++;continue}
+    if(["plus","bonus","moins","malus"].includes(m)){signe=true;connus++;continue}
+    if(RETIRE.has(m)){oter=true;connus++;continue}
+    if(["double","moitie"].includes(m)){actes.push({t:"fois"});connus++;surs++;continue}
+    if(["fois","multiplie","divise"].includes(m)){
+      let k=i+1; if(t[k]==="par")k++;
+      if(["2","deux","de"].includes(t[k])){actes.push({t:"fois"});connus++;surs++;i=k}else autres++;
+      continue}
+    if(ORDRES[m]){actes.push({t:ORDRES[m]});connus++;surs++;continue}
+    const sur=/^\d+$/.test(m)?decoupe(m):m in NB&&!(m in PROCHES)?[NB[m]]:null, l=sur||(m in PROCHES?[PROCHES[m]]:null);
+    if(l){
+      connus++; if(sur)surs++;
+      l.forEach((v,k)=>{
+        if(flip&&k===0&&v===7)return;
+        if(signe&&k===0&&BONUS.includes(v))actes.push({t:"mod",v,oter});
+        else actes.push({t:"carte",v,oter})});
+      signe=oter=flip=false; continue}
+    if(!NEUTRES.has(m)&&!noms.has(m))autres++;
+  }
+  const seul=t.length===1&&t[0]==="un";
+  return {actes,bon:actes.length>0&&(surs>0||seul)&&connus/(connus+autres)>=.7};
+}
+function appliquer(d0,actes){
+  const d=structuredClone(d0),max=mech()?13:12;
+  for(const a of actes){
+    if(a.t==="vide")Object.assign(d,main0());
+    if(a.t==="fois")d.x=true;
+    if(a.t==="mod"){d.b=d.b.filter(v=>v!==a.v);if(!a.oter)d.b.push(a.v)}
+    if(a.t==="carte"&&a.v<=max){
+      const n=d.n.filter(v=>v===a.v).length;
+      if(a.oter)d.n=d.n.filter(v=>v!==a.v);
+      else if(d.n.length<7&&(!n||(mech()&&a.v===13&&n===1)))d.n.push(a.v)}
+  }
+  return d;
+}
+function nombre(t){ // total dicté, en chiffres ou en lettres
+  const D={quatorze:14,quinze:15,seize:16,vingt:20,vingts:20,trente:30,quarante:40,cinquante:50,soixante:60}; let v=0,vu=false,neg=false,autres=0;
+  for(const m of t){
+    if(/^\d+$/.test(m)){v=+m;vu=true}
+    else if(m==="moins")neg=brutal();
+    else if(m==="cent"||m==="cents"){v=Math.max(v,1)*100;vu=true}
+    else if((m==="vingt"||m==="vingts")&&v%100===4)v+=76;
+    else if(m in D||m in NB){v+=m in D?D[m]:NB[m];vu=true}
+    else if(!NEUTRES.has(m)&&!ORDRES[m]&&m!=="total")autres++;
+  }
+  return vu&&!autres&&v<=999?(neg?"-":"")+v:null;
+}
+
+const V={rec:null,veut:false,etat:"",dit:"",base:null,lus:[],ordres:[],texte:[],echecs:0,t0:0,minuteur:0,
+  toucher(){clearTimeout(V.minuteur);V.base=null;V.texte.forEach((t,i)=>{V.lus[i]=mots(t).length})}};
+function texteMicro(){
+  if(V.etat==="refus")return "Micro refusé : autorisez-le dans les réglages";
+  if(V.etat==="reseau")return "Voix indisponible sans internet. Toucher pour réessayer";
+  if(V.etat!=="ecoute")return "Toucher pour dicter";
+  return V.dit?"« "+V.dit+" »":S&&S.mode==="points"?"Dites le total, puis « valider »":"Dites « trois, sept, douze, valider »";
+}
+function majMicro(){const b=dlg.querySelector(".micro");if(b){b.dataset.etat=V.etat;b.lastElementChild.textContent=texteMicro()}}
+function ecouter(){
+  if(!Reco)return;
+  V.veut=true; V.etat="ecoute"; V.dit=""; V.echecs=0; lancer(); majMicro();
+}
+function lancer(){
+  clearTimeout(V.minuteur);
+  if(V.rec){V.rec.onresult=V.rec.onerror=V.rec.onend=null;try{V.rec.abort()}catch(e){}}
+  const rec=V.rec=new Reco();
+  rec.lang="fr-FR"; rec.interimResults=true; rec.maxAlternatives=1;
+  rec.continuous=!/Android/i.test(navigator.userAgent); // sur Android, le mode continu répète les phrases
+  V.lus=[]; V.ordres=[]; V.texte=[]; V.base=null; V.t0=Date.now();
+  rec.onresult=e=>{
+    clearTimeout(V.minuteur); V.echecs=0;
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const x=e.results[i],t=x[0].transcript; V.texte[i]=t;
+      entendre(i,t,x.isFinal);
+      if(!x.isFinal)V.minuteur=setTimeout(()=>entendre(i,t,true),900); // Safari tarde parfois à conclure
+    }};
+  rec.onerror=e=>{
+    if(e.error==="not-allowed"||e.error==="service-not-allowed")arreterVoix("refus");
+    else if(e.error==="network")arreterVoix("reseau");
+    else if(e.error==="audio-capture"||e.error==="language-not-supported")arreterVoix("pause")};
+  rec.onend=()=>{
+    if(!V.veut)return;
+    V.echecs=Date.now()-V.t0<1200?V.echecs+1:0;
+    if(V.echecs>=3)return arreterVoix("pause");
+    setTimeout(()=>{if(V.veut&&V.rec===rec)lancer()},250)};
+  try{rec.start()}catch(e){arreterVoix("pause")}
+}
+function arreterVoix(etat){
+  clearTimeout(V.minuteur); V.veut=false; V.etat=etat; V.base=null;
+  if(V.rec){V.rec.onresult=V.rec.onerror=V.rec.onend=null;try{V.rec.abort()}catch(e){} V.rec=null}
+  majMicro();
+}
+function entendre(i,texte,sur){
+  if(!S||!V.veut||!dlg.open)return;
+  let t=mots(texte),debut=V.lus[i]||0;
+  if(V.ordres[i]){ // repartir juste après le dernier ordre déjà exécuté
+    let k=V.ordres[i]; debut=t.length;
+    for(let j=0;j<t.length;j++)if(ORDRES[t[j]]&&--k===0){debut=j+1;break}
+  }
+  t=t.slice(debut); if(!t.length)return;
+  V.dit=texte.trim().slice(-60);
+  const a=analyser(t), ordre=a.bon||S.mode==="points"?a.actes.filter(x=>["ok","saute","vide"].includes(x.t)):[];
+  let compris=false;
+  if(S.mode==="points"){const n=nombre(t);if(n!==null){S.v=n;compris=true}else compris=a.bon&&ordre.length>0}
+  else if(a.bon){V.base=V.base||structuredClone(S.d);S.d=appliquer(V.base,a.actes);compris=true}
+  if(!sur){compris?dessinerSaisie():majMicro();return}
+  V.lus[i]=mots(texte).length; V.base=null;
+  if(!compris){majMicro();return}
+  V.ordres[i]=(V.ordres[i]||0)+ordre.length;
+  const fin=ordre.filter(x=>x.t!=="vide").pop();
+  if(S.mode==="points"&&ordre.some(x=>x.t==="vide"))S.v="";
+  if(fin&&fin.t==="saute")return A.saute();
+  if(fin&&(S.mode==="points"?courant():S.d.n.length))return A.ok();
+  dessinerSaisie();
+}
+dlg.addEventListener("close",()=>{if(V.veut)arreterVoix("")});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&V.veut)arreterVoix("pause")});
+
 /* ---------- historique et confirmation ---------- */
 function historique(){
-  S=null; const t=totaux();
+  S=null; arreterVoix(""); const t=totaux();
   dlg.setAttribute("aria-label","Manches jouées");
   dlg.innerHTML=`<div class="dl"><div class="dt"><h2>Manches jouées</h2><button class="x" data-a="fermer" aria-label="Fermer">×</button></div>
   ${E.manches.length?`<p style="margin-bottom:8px">Touchez un score pour le corriger.</p><div class="defile"><table><thead><tr><th></th>${E.joueurs.map((_,i)=>`<th style="--c:${coul(i)}">${esc(nom(i))}</th>`).join("")}</tr></thead>
@@ -471,12 +629,14 @@ const A={
     const c=(j.c+1)%COULEURS.length,o=E.joueurs.find(q=>q.c===c);o.c=j.c;j.c=c;dessiner()},
   cible(v){E.cible=v;dessiner()},
   version(v){E.version=v;dessiner();$(`[data-a="version"][data-v="${v}"]`).focus()},
+  voix(){E.voix=E.voix===false;dessiner();$('[data-a="voix"]').focus({preventScroll:true})},
+  micro(){V.veut?arreterVoix("pause"):ecouter()},
   piques(){E.piques=E.piques===false;dessiner();$('[data-a="piques"]').focus({preventScroll:true})},
   brutal(){E.brutal=!E.brutal;dessiner();$('[data-a="brutal"]').focus()},
   go(){E.phase="partie";E.manches=[];E.cours={};dessiner(true);veille()},
   saisir(v){ouvrirSaisie(v)},
   suivant(){ouvrirSaisie(prochain(E.joueurs.length-1))},
-  valider(){E.manches.push(E.cours);E.cours={};
+  valider(){if(V.etat==="reseau")V.etat="";E.manches.push(E.cours);E.cours={};
     const g=gagnant(); if(g>=0)E.phase="fin"; dessiner(true);
     if(g===-2)message("Égalité en tête : on joue une manche de plus")},
   histo(){historique()}, quitter(){confirmer()}, fermer(){dlg.close()},
@@ -500,6 +660,7 @@ const A={
 document.addEventListener("click",e=>{
   if(e.target===dlg)return dlg.close();
   const b=e.target.closest("[data-a]"); if(!b||b.disabled)return;
+  if(S&&b.dataset.a!=="micro"&&b.closest("#dlg"))V.toucher();
   const v=b.dataset.v; A[b.dataset.a](v!==undefined&&!isNaN(v)?+v:v,b);
 });
 document.addEventListener("input",e=>{
