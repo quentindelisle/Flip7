@@ -13,6 +13,7 @@ Compteur de scores pour le jeu de cartes Flip 7. Application web installable (PW
   - gentille : numéros, ×2, bonus, puis 15 points pour un Flip 7
   - méchante : numéros (0 si on a le zéro sans Flip 7), ÷2 arrondi en dessous, malus, puis 15 points pour un Flip 7
 - Saisie du total direct, pour aller plus vite
+- Commentaires désobligeants (désactivables) quand un joueur s'arrête avec moins de 22 % de risque de sauter
 - Correction de n'importe quelle manche passée
 - Partie conservée si l'appli est fermée
 
@@ -25,7 +26,7 @@ La partie s'arrête à la fin de la manche où un joueur atteint l'objectif. Le 
 
 ## Mettre à jour
 
-Après une modification, augmenter le numéro de version dans `sw.js` (`v2` → `v3`), sinon les appareils gardent l'ancienne version.
+Après une modification, augmenter le numéro de version dans `sw.js` (`v3` → `v4`), sinon les appareils gardent l'ancienne version.
 
 ## Crédits
 

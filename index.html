@@ -25,30 +25,32 @@
 }
 html.mechante{--fond:#43112c;--fond2:#2e0a1d;--trait:#7d3f5d;--clair:#f0cddb}
 *{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 html{-webkit-text-size-adjust:100%;background:var(--fond)}
-body{background:var(--fond);color:var(--creme);font:500 17px/1.4 Figtree,system-ui,sans-serif;min-height:100dvh;
+body{background:var(--fond);color:var(--creme);font:500 17px/1.4 Figtree,system-ui,sans-serif;
   touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;-webkit-user-select:none;user-select:none}
 :focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
 dialog :focus-visible{outline-color:var(--fond)}
 [hidden]{display:none!important}
-#app{max-width:1000px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;
+#app{max-width:1000px;margin:auto;height:100vh;height:100dvh;display:flex;flex-direction:column;
   padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
 h1,h2,.num{font-family:var(--titre);font-weight:400;line-height:1.05}
 h1{font-size:34px}
 h1 b{font-weight:400;color:var(--jaune)}
 h2{font-size:24px}
-main{flex:1;padding:18px 0 24px}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:18px 6px 24px}
+header,.pied{flex:none}
 .haut{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .haut p{color:var(--clair);font-size:15px}
 .outils{display:flex;gap:8px}
 .lien{min-height:44px;padding:0 14px;border:2px solid var(--trait);border-radius:12px;font-weight:700;font-size:15px}
 .lien:active{background:var(--fond2)}
-.pied{position:sticky;bottom:0;background:var(--fond);padding:12px 0 calc(14px + env(safe-area-inset-bottom));border-top:2px solid var(--trait)}
+.pied{padding:12px 0 calc(14px + env(safe-area-inset-bottom));border-top:2px solid var(--trait)}
 .gros{width:100%;min-height:58px;border-radius:16px;background:var(--jaune);color:var(--encre);font-family:var(--titre);font-size:22px;padding:8px 16px}
-.gros:active{transform:translateY(2px)}
-.gros:disabled{background:var(--fond2);color:var(--clair);cursor:default;transform:none}
+.gros:active{background:#e9ab1e}
+.gros:disabled{background:var(--fond2);color:var(--clair);cursor:default}
 
 /* accueil */
 .bloc{margin-bottom:26px}
@@ -88,7 +90,7 @@ main{flex:1;padding:18px 0 24px}
 .podium p{font-weight:700;font-size:19px}
 
 /* fenêtres */
-dialog{border:0;padding:0;color:var(--encre);background:var(--creme);width:min(560px,100%);max-width:100%;max-height:94dvh;
+dialog{overflow:hidden;border:0;padding:0;color:var(--encre);background:var(--creme);width:min(560px,100%);max-width:100%;max-height:94dvh;
   margin:auto auto 0;border-radius:22px 22px 0 0;overscroll-behavior:contain}
 dialog::backdrop{background:rgb(3 28 33/.72)}
 @media(min-width:620px) and (min-height:560px){dialog{margin:auto;border-radius:22px}}
@@ -111,7 +113,9 @@ dialog::backdrop{background:rgb(3 28 33/.72)}
 .calc p b{color:var(--encre);display:block;font-size:16px}
 .calc .num{font-size:52px;font-variant-numeric:tabular-nums}
 .act{display:grid;grid-template-columns:1fr 1.7fr;gap:10px}
-.dl>.act{position:sticky;bottom:0;background:var(--creme);padding:8px 0;margin-bottom:-8px}
+.saisie{display:flex;flex-direction:column;max-height:94vh;max-height:94dvh}
+.saisie>*{flex:none}.saisie>.corps{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -6px;padding:4px 6px 0}
+.saisie>.act{padding-top:10px}
 .act button{min-height:56px;border-radius:14px;font-family:var(--titre);font-size:20px;padding:4px 10px}
 .rouge{background:var(--corail);color:#fff}
 .sombre{background:var(--fond);color:var(--creme)}
@@ -148,6 +152,7 @@ td .z{color:#b3301e}
 td .s{background:var(--jaune);border-radius:7px;padding:2px 7px}
 tfoot td,tfoot th{font-family:var(--titre);font-weight:400;font-size:20px;border:0;padding:10px 4px}
 .vide{padding:24px 0;color:var(--doux)}
+#msg.pique{background:var(--corail);border-color:var(--creme);color:#fff;font-family:var(--titre);font-weight:400;font-size:21px;line-height:1.2;text-align:center;padding:14px 20px;max-width:min(680px,calc(100vw - 32px));pointer-events:none}
 #msg{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;background:var(--encre);color:var(--creme);
   padding:11px 18px;border-radius:12px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);margin:0;border:2px solid var(--jaune);inset-block-end:auto}
 /* tablette (iPad portrait et paysage) */
@@ -156,13 +161,15 @@ tfoot td,tfoot th{font-family:var(--titre);font-weight:400;font-size:20px;border
   #app{max-width:1400px;padding-top:calc(22px + env(safe-area-inset-top));padding-left:calc(28px + env(safe-area-inset-left));padding-right:calc(28px + env(safe-area-inset-right))}
   h1{font-size:46px}h2{font-size:32px}
   .haut p{font-size:19px}.lien{min-height:54px;padding:0 22px;font-size:18px}
-  main{padding:22px 0;display:flex;flex-direction:column}
+  #msg.pique{font-size:27px}
+  main{padding:22px 6px;display:flex;flex-direction:column}
   .gros{min-height:72px;font-size:28px}
   .bloc{margin-bottom:28px}.nb{grid-template-columns:repeat(11,1fr)}.nb.quatre{grid-template-columns:repeat(4,1fr)}
   .nb button{height:64px;font-size:27px}
   .noms{grid-template-columns:repeat(2,1fr);gap:12px}.nom button{width:70px;font-size:26px}.nom input{height:64px;font-size:21px}
   .aide,.choix span,.inter span{font-size:17px}.choix b{font-size:28px}
-  .joueurs{flex:1;gap:14px;grid-template-columns:repeat(var(--cp),minmax(0,1fr));grid-auto-rows:clamp(100px,calc((100dvh - 290px)/var(--rp) - 14px),190px)}
+  main>*{flex-shrink:0}
+  .joueurs{flex:1 0 auto;gap:14px;grid-template-columns:repeat(var(--cp),minmax(0,1fr));grid-auto-rows:clamp(100px,calc((100dvh - 290px)/var(--rp) - 14px),190px)}
   .j{grid-template-columns:64px 1fr auto;gap:0 18px;padding:12px 20px 12px 14px;border-radius:20px}
   .pion{width:64px;height:82px;font-size:34px;border-radius:12px}
   .j .qui{font-size:24px}.j small{font-size:17px}.barre{height:14px;margin:8px 0 6px}
@@ -202,7 +209,7 @@ const BONUS=[2,4,6,8,10];
 const $=s=>document.querySelector(s), app=$("#app"), dlg=$("#dlg");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 
-const neuf=()=>({phase:"accueil",cible:200,version:"gentille",brutal:false,joueurs:Array.from({length:4},(_,i)=>({nom:"",c:i})),manches:[],cours:{}});
+const neuf=()=>({phase:"accueil",cible:200,version:"gentille",brutal:false,piques:true,joueurs:Array.from({length:4},(_,i)=>({nom:"",c:i})),manches:[],cours:{}});
 let E=neuf();
 try{const s=JSON.parse(localStorage.getItem(CLE));if(s&&Array.isArray(s.joueurs)&&Array.isArray(s.manches)&&s.cours)E=s}catch(e){}
 const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(E))}catch(e){}};
@@ -242,20 +249,80 @@ function gagnant(){
 }
 
 let minuteur;
-function message(t){const m=$("#msg");m.textContent=t;clearTimeout(minuteur);
-  if(!m.showPopover){(dlg.open?dlg:document.body).append(m);m.hidden=false;minuteur=setTimeout(()=>{m.hidden=true;document.body.append(m)},3200);return}
+function message(t,pique){const m=$("#msg"),ms=pique?5000:3200;m.textContent=t;m.className=pique?"pique":"";clearTimeout(minuteur);
+  if(!m.showPopover){(dlg.open?dlg:document.body).append(m);m.hidden=false;minuteur=setTimeout(()=>{m.hidden=true;document.body.append(m)},ms);return}
   try{m.hidePopover()}catch(e){} try{m.showPopover()}catch(e){}
-  minuteur=setTimeout(()=>{try{m.hidePopover()}catch(e){}},3200)}
+  minuteur=setTimeout(()=>{try{m.hidePopover()}catch(e){}},ms)}
+
+/* ---------- piques : quand un joueur s'arrête trop tôt ----------
+   Risque de sauter à la carte suivante, estimé sur un paquet complet :
+   il existe v cartes de valeur v, donc encore v-1 doublons possibles. */
+const SEUIL=22; // en %, au-dessous on se moque
+function risque(s){
+  const doublons=[...new Set(s.n)].reduce((t,v)=>t+Math.max(0,v-1),0);
+  return Math.round(doublons/((mech()?108:94)-s.n.length-s.b.length-(s.x?1:0))*100);
+}
+function prudent(s){ // {r: risque en % ou null} si l'arrêt était trop prudent, sinon null
+  if(!s||s.m==="saute"||flip7(s))return null;
+  if(s.m==="points")return s.v>0&&s.v<15?{r:null}:null;
+  if(!s.n.length||(mech()&&s.n.includes(0)))return null;
+  const r=risque(s); return r<SEUIL?{r}:null;
+}
+const PIQUES={
+  chiffre:[
+    "{r} % de risque de sauter, et {n} s'arrête. Historique.",
+    "{n} fuit devant {r} % de danger. Les enfants, ne regardez pas.",
+    "Il y avait {r} % de risque. {n} a entendu 99.",
+    "{r} % de risque ? {n} doit mettre un casque pour ouvrir le courrier.",
+    "Avec {r} % de risque, même ma grand-mère en reprenait deux.",
+    "{n} a calculé : {r} % de risque, 100 % de trouille."],
+  simple:[
+    "{p} points. {n} appelle ça une stratégie.",
+    "{n} s'arrête à {p}. Le paquet de cartes est gêné pour tout le monde.",
+    "{p} points, et {n} a déjà besoin de s'asseoir.",
+    "Le jeu s'appelle Flip 7, {n}. Pas Flip et puis dodo.",
+    "{n} joue aux cartes comme on traverse un parking : au pas.",
+    "Quelqu'un peut tenir la main de {n} ?",
+    "{n}, c'est une carte, pas un crocodile.",
+    "{p} points ! À ce rythme, {n} gagne à la Toussaint.",
+    "Une poule vient d'appeler : elle trouve que {n} exagère."],
+  recidive:[
+    "Encore ! {n} transforme la peur en discipline olympique.",
+    "Deux manches de suite. Ce n'est plus de la prudence, c'est un mode de vie.",
+    "{n} recommence. On prévient l'assureur, il va adorer.",
+    "Toujours aussi téméraire, {n}. Non, je plaisante."],
+  dernier:[
+    "Bon dernier, et {n} freine encore. Quel panache.",
+    "{n} a {e} points de retard et tout son temps, visiblement.",
+    "{e} points de retard, et {n} s'arrête à {p}. Un plan mystérieux.",
+    "À {e} points de la tête, {n} défend sa dernière place avec courage."]
+};
+function pique(i,s){
+  if(E.piques===false)return;
+  const q=prudent(s); if(!q)return;
+  const t=totaux(),p=score(E.cours,i),ecart=Math.max(...t)-t[i];
+  if(p<=0||t[i]+p>=E.cible)return; // s'arrêter pour gagner, c'est permis
+  const avant=E.manches[E.manches.length-1];
+  let l=[...PIQUES.simple,...(q.r!==null?PIQUES.chiffre:[])];
+  if(ecart>=40&&t[i]===Math.min(...t))l=PIQUES.dernier;
+  else if(avant&&prudent(avant[i])&&Math.random()<.6)l=PIQUES.recidive;
+  const vus=E.vus||[]; let c=l.filter(x=>!vus.includes(x)); if(!c.length)c=l.filter(x=>x!==vus[vus.length-1]);
+  const x=c[Math.floor(Math.random()*c.length)];
+  E.vus=[...vus.filter(v=>v!==x),x].slice(-15); sauver();
+  const mots={n:nom(i),r:q.r,p,e:ecart};
+  message(x.replace(/\{(\w)\}/g,(_,k)=>mots[k]),true);
+}
 
 /* ---------- écrans ---------- */
-function dessiner(){
-  sauver();
+let vue="";
+function dessiner(debut){
+  sauver(); const y=!debut&&vue===E.phase?$("main")?.scrollTop||0:0; vue=E.phase;
   document.documentElement.classList.toggle("mechante",mech());
   document.querySelector('meta[name="theme-color"]').content=mech()?"#43112c":"#0b4a55";
   app.className=E.phase; const n=E.joueurs.length;
   const cp=n<=5?1:2, cl=n===2||n===4?2:3; // colonnes et lignes sur tablette, portrait puis paysage
   Object.entries({"--cp":cp,"--rp":Math.ceil(n/cp),"--cl":cl,"--rl":Math.ceil(n/cl)}).forEach(([k,v])=>app.style.setProperty(k,v));
-  ({accueil,partie,fin})[E.phase]();
+  ({accueil,partie,fin})[E.phase](); $("main").scrollTop=y;
 }
 
 function accueil(){
@@ -277,7 +344,8 @@ function accueil(){
       <p class="aide">Touchez la pastille pour changer de couleur.</p></section>
     <section class="bloc"><span class="etiq" id="l2">Partie en</span>
       <div class="nb quatre" role="group" aria-labelledby="l2">${[100,150,200,300].map(k=>
-        `<button data-a="cible" data-v="${k}" aria-pressed="${k===E.cible}">${k}</button>`).join("")}</div></section>
+        `<button data-a="cible" data-v="${k}" aria-pressed="${k===E.cible}">${k}</button>`).join("")}</div>
+      <button class="inter" role="switch" data-a="piques" aria-checked="${E.piques!==false}"><i></i><span><b>Commentaires désobligeants</b>Une moquerie quand un joueur s'arrête trop tôt</span></button></section>
   </main>
   <div class="pied"><button class="gros" data-a="go">Commencer la partie</button></div>`;
 }
@@ -333,12 +401,13 @@ function detail(){
 const sg2=v=>v===""?"0":v.replace("-","\u2212");
 function dessinerSaisie(){
   const {i,d,manche}=S, f=document.activeElement?.dataset?.f;
+  const haut=S.vu===S.mode?dlg.querySelector(".corps")?.scrollTop||0:0; S.vu=S.mode;
   dlg.setAttribute("aria-label","Main de "+nom(i));
-  dlg.innerHTML=`<div class="dl"><div class="dt" style="--c:${coul(i)}"><span class="pion">${esc(init(i))}</span>
+  dlg.innerHTML=`<div class="dl saisie"><div class="dt" style="--c:${coul(i)}"><span class="pion">${esc(init(i))}</span>
     <h2>${esc(nom(i))}</h2>${manche!==null?`<span>Manche ${manche+1}</span>`:""}<button class="x" data-a="fermer" aria-label="Fermer">×</button></div>
   <div class="modes" role="group" aria-label="Mode de saisie"><button data-f="mc" data-a="mode" data-v="cartes" aria-pressed="${S.mode==="cartes"}">Par cartes</button>
     <button data-f="mp" data-a="mode" data-v="points" aria-pressed="${S.mode==="points"}">Total direct</button></div>
-  ${S.mode==="cartes"?`
+  <div class="corps">${S.mode==="cartes"?`
     <div class="cartes" role="group" aria-label="Cartes numéro">${TEINTES.slice(0,mech()?14:13).map((c,k)=>`<button class="k" style="--k:${c}" data-f="n${k}" data-a="carte" data-v="${k}" aria-pressed="${d.n.includes(k)}">${k}${d.n.filter(v=>v===k).length>1?"<sup>×2</sup>":""}</button>`).join("")}</div>
     <div class="bonus" role="group" aria-label="Cartes ${mech()?"malus":"bonus"}">${BONUS.map(b=>`<button class="k" data-f="b${b}" data-a="bonus" data-v="${b}" aria-pressed="${d.b.includes(b)}">${mech()?"\u2212":"+"}${b}</button>`).join("")}
       <button class="k fois" data-f="x2" data-a="x2" aria-pressed="${d.x}">${mech()?"÷2":"×2"}</button></div>
@@ -346,8 +415,9 @@ function dessinerSaisie(){
     ${brutal()&&flip7(d)?`<div class="don"><p>Les 15 points du Flip 7</p><div><button data-f="d" data-a="don" aria-pressed="${!donne(d)}">+15 pour ${esc(nom(i))}</button>${E.joueurs.map((_,k)=>k===i?"":`<button data-f="d${k}" data-a="don" data-v="${k}" aria-pressed="${d.don===k}">\u221215 à ${esc(nom(k))}</button>`).join("")}</div></div>`:""}`
   :`<div class="pts" role="status" aria-label="Points de la manche">${sg2(S.v)}</div>
     <div class="pave">${[1,2,3,4,5,6,7,8,9].map(c=>`<button data-f="t${c}" data-a="touche" data-v="${c}">${c}</button>`).join("")}
-      ${brutal()?`<button data-f="tm" data-a="signe" aria-label="Changer le signe">±</button>`:"<span></span>"}<button data-f="t0" data-a="touche" data-v="0">0</button><button data-f="te" data-a="efface" aria-label="Effacer">⌫</button></div>`}
+      ${brutal()?`<button data-f="tm" data-a="signe" aria-label="Changer le signe">±</button>`:"<span></span>"}<button data-f="t0" data-a="touche" data-v="0">0</button><button data-f="te" data-a="efface" aria-label="Effacer">⌫</button></div>`}</div>
   <div class="act"><button class="rouge" data-a="saute">Sauté${brutal()&&S.mode==="cartes"&&somme(d.b)?" "+sg(-somme(d.b)):""}</button><button class="sombre" data-a="ok" ${courant()?"":"disabled"}>Enregistrer</button></div></div>`;
+  dlg.querySelector(".corps").scrollTop=haut;
   if(f)dlg.querySelector(`[data-f="${f}"]`)?.focus({preventScroll:true});
 }
 function prochain(apres){
@@ -365,6 +435,7 @@ function enregistrer(s){
   if(manche===null){
     E.cours[i]=s; dessiner();
     const p=prochain(i); if(p>=0)ouvrirSaisie(p); else dlg.close();
+    pique(i,s);
   }else{
     E.manches[manche][i]=s;
     E.phase=gagnant()>=0?"fin":"partie";
@@ -400,17 +471,18 @@ const A={
     const c=(j.c+1)%COULEURS.length,o=E.joueurs.find(q=>q.c===c);o.c=j.c;j.c=c;dessiner()},
   cible(v){E.cible=v;dessiner()},
   version(v){E.version=v;dessiner();$(`[data-a="version"][data-v="${v}"]`).focus()},
+  piques(){E.piques=E.piques===false;dessiner();$('[data-a="piques"]').focus({preventScroll:true})},
   brutal(){E.brutal=!E.brutal;dessiner();$('[data-a="brutal"]').focus()},
-  go(){E.phase="partie";E.manches=[];E.cours={};dessiner();scrollTo(0,0);veille()},
+  go(){E.phase="partie";E.manches=[];E.cours={};dessiner(true);veille()},
   saisir(v){ouvrirSaisie(v)},
   suivant(){ouvrirSaisie(prochain(E.joueurs.length-1))},
   valider(){E.manches.push(E.cours);E.cours={};
-    const g=gagnant(); if(g>=0)E.phase="fin"; dessiner();scrollTo(0,0);
+    const g=gagnant(); if(g>=0)E.phase="fin"; dessiner(true);
     if(g===-2)message("Égalité en tête : on joue une manche de plus")},
   histo(){historique()}, quitter(){confirmer()}, fermer(){dlg.close()},
   corriger(v,b){ouvrirSaisie(v,+b.dataset.r)},
   rejouer(){A.go()},
-  reglages(){dlg.close();E.phase="accueil";E.manches=[];E.cours={};dessiner();scrollTo(0,0)},
+  reglages(){dlg.close();E.phase="accueil";E.manches=[];E.cours={};dessiner(true)},
   mode(v){S.mode=v;dessinerSaisie()},
   carte(v){const n=S.d.n,k=n.indexOf(v);
     if(mech()&&v===13&&n.filter(c=>c===13).length===1&&n.length<7)n.push(13); // le 13 chanceux permet d'en garder deux

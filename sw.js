@@ -1,6 +1,6 @@
 // Changer le numéro de version à chaque mise en ligne.
 const PREFIXE = "flip7-scores-";
-const CACHE = PREFIXE + "v2";
+const CACHE = PREFIXE + "v3";
 const FICHIERS = [
   "./", "index.html", "manifest.webmanifest",
   "fonts/lilita-one.woff2", "fonts/figtree.woff2",
